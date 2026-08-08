@@ -18,7 +18,7 @@ class RAGSearch:
         else:
             self.vectorstore.load()
 
-        openrouter_api_key = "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"
+        openrouter_api_key = "sk-rj-or-v1-1cee014d83fe07a39b3f0dddbdf08e17ddd79d57194c14d349f5079b9dbdf849"
         if not openrouter_api_key:
             raise ValueError("OPENROUTER_API_KEY is not set. Add it to your environment or .env file.")
 
