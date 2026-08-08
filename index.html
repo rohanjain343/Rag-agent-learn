@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG Chatbot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    h1 {
+      margin-bottom: 16px;
+      font-size: 2rem;
+    }
+    .chat-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    .input-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .input-row input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 1rem;
+    }
+    .input-row button {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .input-row button:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+    .result {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      white-space: pre-wrap;
+    }
+    .error {
+      color: #b91c1c;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>RAG Chatbot</h1>
+    <div class="chat-box">
+      <p>Enter a question and get a summarized answer from your document store.</p>
+      <div class="input-row">
+        <input id="queryInput" type="text" placeholder="Ask something..." />
+        <button id="sendButton">Send</button>
+      </div>
+      <div class="result" id="resultArea">No result yet.</div>
+      <div class="error" id="errorArea"></div>
+    </div>
+  </div>
+
+  <script>
+    const queryInput = document.getElementById('queryInput');
+    const sendButton = document.getElementById('sendButton');
+    const resultArea = document.getElementById('resultArea');
+    const errorArea = document.getElementById('errorArea');
+
+    async function sendQuery() {
+      const query = queryInput.value.trim();
+      errorArea.textContent = '';
+      if (!query) {
+        errorArea.textContent = 'Please enter a query.';
+        return;
+      }
+
+      sendButton.disabled = true;
+      resultArea.textContent = 'Loading...';
+
+      try {
+        const response = await fetch('/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query }),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Request failed');
+        }
+
+        const data = await response.json();
+        resultArea.textContent = data.result || 'No result returned.';
+      } catch (err) {
+        errorArea.textContent = err.message;
+        resultArea.textContent = 'Unable to fetch a response.';
+      } finally {
+        sendButton.disabled = false;
+      }
+    }
+
+    sendButton.addEventListener('click', sendQuery);
+    queryInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        sendQuery();
+      }
+    });
+  </script>
+</body>
+</html>
